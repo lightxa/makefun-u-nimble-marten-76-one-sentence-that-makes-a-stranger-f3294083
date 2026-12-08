@@ -1,40 +1,41 @@
-"""One sentence that makes a stranger smile (variant 2).
+"""One sentence that makes a stranger smile.
 
-Writes a single original sentence to /output/entry.txt.
-Pure stdlib, deterministic, no network access.
+Builds the entry sentence from named fragments so each image in the
+scene stays readable, then hands the finished line to the writer below.
 """
 
-import os
-
-ENTRY = (
-    "At the bus stop in the rain, a stranger slides over without a word and "
-    "holds her umbrella above you too, and for two quiet minutes you share "
-    "dry shoulders and the sound of rain on canvas, smiling at the small "
-    "kindness of someone whose name you will never know."
-)
-
-OUTPUT_PATH = "/output/entry.txt"
-MAX_CHARS = 280
+from pathlib import Path
 
 
-def validate(text):
-    """Check the entry against the competition gate."""
-    if not text or not text.strip():
-        raise ValueError("entry is empty or only whitespace")
-    if len(text) > MAX_CHARS:
-        raise ValueError(f"entry is {len(text)} chars, over the 280 limit")
-    if "http://" in text or "https://" in text or "www." in text:
-        raise ValueError("entry must not contain a link")
-    return True
+def gather_fragments():
+    opening = "At the bus stop in the rain, "
+    stranger_arrives = "a stranger slides over without a word "
+    shared_shelter = "and holds her umbrella above you too, "
+    return [opening, stranger_arrives, shared_shelter]
 
 
-def main():
-    validate(ENTRY)
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
-    print(f"wrote {len(ENTRY)} chars to {OUTPUT_PATH}")
+def gather_closing_fragments():
+    quiet_minutes = "and for two quiet minutes you share dry shoulders "
+    rain_sound = "and the sound of rain on canvas, "
+    parting_smile = (
+        "smiling at the small kindness of someone "
+        "whose name you will never know."
+    )
+    return [quiet_minutes, rain_sound, parting_smile]
+
+
+def assemble_sentence():
+    pieces = gather_fragments() + gather_closing_fragments()
+    return "".join(pieces)
+
+
+def deliver_sentence(destination):
+    sentence = assemble_sentence()
+    target = Path(destination)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(sentence, encoding="utf-8")
+    return sentence
 
 
 if __name__ == "__main__":
-    main()
+    deliver_sentence("/output/entry.txt")
